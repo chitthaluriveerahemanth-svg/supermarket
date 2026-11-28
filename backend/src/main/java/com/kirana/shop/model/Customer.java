@@ -46,7 +46,8 @@ public class Customer {
     private LocalDateTime updatedAt;
 
     @Version
-    private Long version;
+    @Column(nullable = false)
+    private Long version = 0L;
 
     public Customer() {
     }
