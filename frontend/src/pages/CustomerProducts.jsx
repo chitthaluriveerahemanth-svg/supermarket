@@ -1,19 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import { Card } from '../components/Cards';
-import Table from '../components/Table';
+import ProductCard from '../components/ProductCard';
 import Loading from '../components/Loading';
+import { useCart } from '../context/CartContext';
 import { productService } from '../services/productService';
-import { formatCurrency } from '../utils/formatters';
-import { Package, Search, Tag, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Search, ShoppingCart } from 'lucide-react';
 
 const CustomerProducts = () => {
+  const { itemCount } = useCart();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [sortBy, setSortBy] = useState('featured');
 
   const loadProducts = async () => {
     try {
@@ -37,66 +40,39 @@ const CustomerProducts = () => {
     loadProducts();
   }, []);
 
-  const filtered = products.filter((p) => {
-    const matchSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.category.toLowerCase().includes(search.toLowerCase());
-    const matchCat = selectedCategory === 'ALL' || p.category === selectedCategory;
-    return matchSearch && matchCat;
-  });
-
-  const columns = [
-    {
-      header: 'Product Name',
-      key: 'name',
-      render: (val, row) => (
-        <div>
-          <div className="font-semibold text-primary">{val}</div>
-          {row.description && <div className="text-muted text-xs">{row.description}</div>}
-        </div>
-      ),
-    },
-    {
-      header: 'Category',
-      key: 'category',
-      render: (val) => <span className="badge badge-info">{val}</span>,
-    },
-    {
-      header: 'Price',
-      key: 'price',
-      render: (val, row) => (
-        <strong className="text-base text-primary">
-          {formatCurrency(val)} / {row.unit}
-        </strong>
-      ),
-    },
-    {
-      header: 'Availability',
-      key: 'quantity',
-      render: (qty, row) =>
-        qty > 0 ? (
-          <span className="badge badge-success flex-inline-gap">
-            <CheckCircle size={12} /> In Stock ({qty} {row.unit} left)
-          </span>
-        ) : (
-          <span className="badge badge-danger flex-inline-gap">
-            <AlertTriangle size={12} /> Out of Stock
-          </span>
-        ),
-    },
-  ];
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter((p) => {
+      const matchSearch =
+        !q ||
+        p.name?.toLowerCase().includes(q) ||
+        p.category?.toLowerCase().includes(q);
+      const matchCat = selectedCategory === 'ALL' || p.category === selectedCategory;
+      return matchSearch && matchCat;
+    });
+    const sorted = [...list];
+    if (sortBy === 'price-asc') sorted.sort((a, b) => Number(a.price) - Number(b.price));
+    if (sortBy === 'price-desc') sorted.sort((a, b) => Number(b.price) - Number(a.price));
+    if (sortBy === 'name-asc') sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    return sorted;
+  }, [products, search, selectedCategory, sortBy]);
 
   return (
     <div className="customer-products-page">
       <Header
-        title="Store Products & Price Catalog"
-        subtitle="Browse fresh groceries, grains, oils, dairy, and household essentials available at the shop."
+        title="Shop Groceries & Live Catalog"
+        subtitle="Add fresh groceries directly to your cart and place orders from live store inventory."
+        actions={
+          <Link to="/cart" className="btn btn-primary">
+            <ShoppingCart size={16} /> View Cart ({itemCount})
+          </Link>
+        }
       />
 
       {error && (
         <div className="alert-box alert-error">
           <span>{error}</span>
-          <button className="btn btn-sm btn-secondary" onClick={loadProducts}>
+          <button type="button" className="btn btn-sm btn-secondary" onClick={loadProducts}>
             Retry
           </button>
         </div>
@@ -108,13 +84,13 @@ const CustomerProducts = () => {
             <Search size={18} className="search-icon" />
             <input
               type="text"
-              placeholder="Search product by name or brand..."
+              placeholder="Search product by name or category..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div className="filter-select-group">
+          <div className="filter-select-group" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -127,15 +103,33 @@ const CustomerProducts = () => {
                 </option>
               ))}
             </select>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="custom-select"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
           </div>
         </div>
 
-        <Table
-          columns={columns}
-          data={filtered}
-          loading={loading}
-          emptyMessage="No products match your search."
-        />
+        {loading ? (
+          <Loading text="Loading store catalog..." />
+        ) : filtered.length === 0 ? (
+          <p className="text-muted" style={{ textAlign: 'center', padding: '2rem 0' }}>
+            No products match your search.
+          </p>
+        ) : (
+          <div className="sf-product-grid" style={{ marginTop: '1rem' }}>
+            {filtered.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   );

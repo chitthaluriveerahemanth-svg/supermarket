@@ -38,7 +38,7 @@ public class PurchaseController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or @authz.canAccessCustomer(#request.customerId)")
     public ResponseEntity<Purchase> createPurchase(@Valid @RequestBody PurchaseRequest request) {
         Purchase purchase = purchaseService.createPurchase(request);
         return new ResponseEntity<>(purchase, HttpStatus.CREATED);

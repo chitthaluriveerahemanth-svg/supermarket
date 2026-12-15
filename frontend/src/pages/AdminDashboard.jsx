@@ -237,6 +237,9 @@ const AdminDashboard = () => {
             <Link to="/admin/customers" className="btn btn-outline-primary">
               <Users size={16} /> Customers
             </Link>
+            <Link to="/" className="btn btn-outline-primary">
+              Storefront
+            </Link>
           </div>
         }
       />

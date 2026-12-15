@@ -1229,8 +1229,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top right, #d1fae5, #f8fafc 40%),
-              radial-gradient(circle at bottom left, #ecfdf5, #f8fafc 40%);
+  background: radial-gradient(circle at top right, #d8f3dc, #faf8f3 48%),
+              radial-gradient(circle at bottom left, #e9f5ee, #faf8f3 48%);
   padding: 1.5rem;
 }
 
@@ -1239,8 +1239,8 @@
   max-width: 480px;
   background-color: #ffffff;
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--cream-border);
   padding: 2.25rem;
 }
 
@@ -1252,20 +1252,20 @@
 .login-brand-icon {
   width: 56px;
   height: 56px;
-  background: linear-gradient(135deg, #059669, #10b981);
+  background: linear-gradient(135deg, #1b4332, #2d6a4f);
   color: #ffffff;
   border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 0.75rem;
-  box-shadow: 0 8px 16px rgba(5, 150, 105, 0.3);
+  box-shadow: 0 8px 18px rgba(27, 67, 50, 0.25);
 }
 
 .login-brand-title {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #064e3b;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #1b4332;
   letter-spacing: -0.02em;
 }
 
@@ -1498,7 +1498,7 @@
 
 /* --- CUSTOMER DASHBOARD --- */
 .welcome-banner {
-  background: linear-gradient(135deg, #064e3b, #059669);
+  background: linear-gradient(135deg, #1b4332, #2d6a4f);
   color: #ffffff;
   border-radius: var(--radius-lg);
   padding: 1.75rem 2rem;
@@ -1507,7 +1507,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.4);
+  box-shadow: 0 12px 26px -6px rgba(27, 67, 50, 0.32);
 }
 
 .welcome-tag {

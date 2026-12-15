@@ -7,6 +7,7 @@ import com.kirana.shop.exception.InsufficientStockException;
 import com.kirana.shop.exception.ResourceNotFoundException;
 import com.kirana.shop.model.*;
 import com.kirana.shop.repository.*;
+import com.kirana.shop.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,9 @@ public class PurchaseService {
 
     @Autowired
     private NotificationRepository notificationRepository;
+
+    @Autowired
+    private AuthorizationService authorizationService;
 
     public List<Purchase> getAllPurchases() {
         return purchaseRepository.findAllByOrderByPurchaseDateDesc();
@@ -95,11 +99,13 @@ public class PurchaseService {
                 notificationRepository.save(lowStockNotice);
             }
 
-            if (itemReq.getUnitPrice() != null && itemReq.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
+            boolean isAdmin = authorizationService.isAdmin();
+            if (isAdmin && itemReq.getUnitPrice() != null && itemReq.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
                 throw new BadRequestException("Unit price cannot be negative");
             }
 
-            BigDecimal unitPrice = itemReq.getUnitPrice() != null && itemReq.getUnitPrice().compareTo(BigDecimal.ZERO) > 0
+            // Customers must always be billed at the authoritative catalog price
+            BigDecimal unitPrice = isAdmin && itemReq.getUnitPrice() != null && itemReq.getUnitPrice().compareTo(BigDecimal.ZERO) > 0
                     ? itemReq.getUnitPrice()
                     : product.getPrice();
 
@@ -118,7 +124,8 @@ public class PurchaseService {
         }
 
         purchase.setTotalAmount(calculatedTotal);
-        BigDecimal paidAmount = request.getPaidAmount();
+        // Self-service customer orders remain unpaid (credit/pending confirmation) until recorded by an admin
+        BigDecimal paidAmount = authorizationService.isAdmin() ? request.getPaidAmount() : BigDecimal.ZERO;
         if (paidAmount.compareTo(calculatedTotal) > 0) {
             throw new BadRequestException("Paid amount cannot exceed total bill amount");
         }

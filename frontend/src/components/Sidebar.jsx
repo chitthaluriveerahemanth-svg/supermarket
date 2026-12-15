@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   Clock,
   Sparkles,
+  Store,
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, onCloseMobile }) => {
@@ -25,16 +26,19 @@ const Sidebar = ({ isOpen, onCloseMobile }) => {
     { label: 'Payments & Credit', path: '/admin/payments', icon: CreditCard },
     { label: 'Send Notifications', path: '/admin/notifications', icon: Bell },
     { label: 'My Profile', path: '/admin/profile', icon: User },
+    { label: 'Storefront Home', path: '/', icon: Store },
   ];
 
   const customerNavItems = [
     { label: 'Customer Dashboard', path: '/customer', icon: LayoutDashboard },
-    { label: 'Store Products', path: '/customer/products', icon: Package },
-    { label: 'My Purchases', path: '/customer/purchases', icon: ShoppingBag },
+    { label: 'Shop Groceries', path: '/customer/products', icon: Package },
+    { label: 'Shopping Cart', path: '/cart', icon: ShoppingCart },
+    { label: 'My Orders', path: '/customer/purchases', icon: ShoppingBag },
     { label: 'My Payments', path: '/customer/payments', icon: CreditCard },
     { label: 'My Credit / Debt', path: '/customer/credit', icon: Clock },
     { label: 'Notifications', path: '/customer/notifications', icon: Bell },
     { label: 'My Profile', path: '/customer/profile', icon: User },
+    { label: 'Storefront Home', path: '/', icon: Store },
   ];
 
   const navItems = isAdmin ? adminNavItems : customerNavItems;

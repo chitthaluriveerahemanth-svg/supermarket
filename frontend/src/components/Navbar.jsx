@@ -1,16 +1,18 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useCart } from '../context/CartContext';
 import NotificationBadge from './NotificationBadge';
-import { Store, LogOut, User, Menu } from 'lucide-react';
+import { Store, LogOut, Menu, ShoppingCart, ExternalLink } from 'lucide-react';
 
 const Navbar = ({ onToggleSidebar }) => {
   const { user, isAdmin, isCustomer, customerId, logout } = useAuth();
+  const { itemCount } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/');
   };
 
   const getInitials = (name) => {
@@ -33,18 +35,29 @@ const Navbar = ({ onToggleSidebar }) => {
         >
           <Menu size={22} />
         </button>
-        <Link to={isAdmin ? '/admin' : '/customer'} className="navbar-brand">
+        <Link to="/" className="navbar-brand">
           <div className="brand-icon">
             <Store size={22} />
           </div>
           <div className="brand-text">
-            <span className="brand-name">KIRANA SHOP</span>
-            <span className="brand-tag">Super Market System</span>
+            <span className="brand-name">KIRANA FRESH</span>
+            <span className="brand-tag">Supermarket &amp; Portal</span>
           </div>
         </Link>
       </div>
 
       <div className="navbar-right">
+        <Link to="/" className="btn btn-sm btn-outline-primary hide-mobile" title="Open Storefront">
+          <ExternalLink size={14} /> Storefront
+        </Link>
+
+        {isCustomer && (
+          <Link to="/cart" className="sf-icon-btn sf-bag-btn" title="Shopping Cart" aria-label="Shopping Cart">
+            <ShoppingCart size={18} />
+            {itemCount > 0 && <span className="sf-bag-count">{itemCount}</span>}
+          </Link>
+        )}
+
         {/* Role Badge */}
         <span className={`role-pill ${isAdmin ? 'admin-pill' : 'customer-pill'}`}>
           {isAdmin ? 'ADMIN' : 'CUSTOMER'}

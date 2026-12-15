@@ -24,6 +24,15 @@ export const authService = {
     return response.data;
   },
 
+  updateProfile: async (profileData) => {
+    const response = await api.put('/users/profile', profileData);
+    const stored = authService.getStoredUser();
+    if (stored) {
+      localStorage.setItem('user', JSON.stringify({ ...stored, ...response.data }));
+    }
+    return response.data;
+  },
+
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');

@@ -46,6 +46,12 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateUserProfile = async (profileData) => {
+    const updated = await authService.updateProfile(profileData);
+    setUser((prev) => ({ ...(prev || {}), ...updated }));
+    return updated;
+  };
+
   const role = user?.role || '';
   const isAdmin = role === 'ROLE_ADMIN' || role === 'ADMIN';
   const isCustomer = role === 'ROLE_CUSTOMER' || role === 'CUSTOMER';
@@ -63,6 +69,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        updateUserProfile,
         loading,
       }}
     >

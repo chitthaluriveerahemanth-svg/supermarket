@@ -328,4 +328,84 @@ class SecurityAndBusinessIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
     }
+
+    @Test
+    void publicStorefrontProductsAccessibleWhileLowStockProtected() throws Exception {
+        mockMvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Rice"));
+
+        mockMvc.perform(get("/api/products/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value("Grains"));
+
+        mockMvc.perform(get("/api/products/" + rice.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Rice"));
+
+        mockMvc.perform(get("/api/products/low-stock"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/products/low-stock")
+                        .header("Authorization", "Bearer " + custAToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void customerSelfCheckoutEnforcesCatalogPriceAndUnpaidStatusAndBlocksIdor() throws Exception {
+        // Tampered unitPrice (1.00) and claimed paidAmount (200.00) must both be ignored for customer checkout
+        String customerOrder = String.format("""
+                {
+                  "customerId": %d,
+                  "items": [{"productId": %d, "quantity": 2, "unitPrice": 1.00}],
+                  "paidAmount": 200.00,
+                  "paymentMethod": "Cash",
+                  "notes": "Deliver to front door"
+                }
+                """, custA.getId(), rice.getId());
+
+        mockMvc.perform(post("/api/purchases")
+                        .header("Authorization", "Bearer " + custAToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(customerOrder))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.totalAmount").value(200.0))
+                .andExpect(jsonPath("$.paidAmount").value(0.0))
+                .andExpect(jsonPath("$.remainingCredit").value(200.0));
+
+        // Cross-customer order placement blocked
+        String crossOrder = String.format("""
+                {
+                  "customerId": %d,
+                  "items": [{"productId": %d, "quantity": 1}],
+                  "paidAmount": 0.00,
+                  "paymentMethod": "Cash"
+                }
+                """, custB.getId(), rice.getId());
+
+        mockMvc.perform(post("/api/purchases")
+                        .header("Authorization", "Bearer " + custAToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(crossOrder))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void customerCanUpdateOwnProfileAndAddress() throws Exception {
+        String payload = """
+                {
+                  "fullName": "Alice Updated",
+                  "email": "alice@test.com",
+                  "phone": "9000000002",
+                  "address": "42 Green Park Avenue"
+                }
+                """;
+        mockMvc.perform(put("/api/users/profile")
+                        .header("Authorization", "Bearer " + custAToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Alice Updated"))
+                .andExpect(jsonPath("$.address").value("42 Green Park Avenue"));
+    }
 }

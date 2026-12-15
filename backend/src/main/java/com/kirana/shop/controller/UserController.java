@@ -1,7 +1,9 @@
 package com.kirana.shop.controller;
 
+import com.kirana.shop.dto.ProfileUpdateRequest;
 import com.kirana.shop.model.User;
 import com.kirana.shop.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,5 +40,14 @@ public class UserController {
             return ResponseEntity.status(401).build();
         }
         return ResponseEntity.ok(userService.getUserProfile(auth.getName()));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<Map<String, Object>> updateCurrentUserProfile(@Valid @RequestBody ProfileUpdateRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(userService.updateUserProfile(auth.getName(), request));
     }
 }

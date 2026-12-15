@@ -210,6 +210,14 @@ const CustomerDashboard = () => {
           <p className="welcome-subtitle">
             Here is your live grocery purchase history, payment record, and khata balance.
           </p>
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+            <Link to="/shop" className="btn btn-sm" style={{ background: '#ffffff', color: '#1b4332' }}>
+              <Package size={15} /> Shop Groceries
+            </Link>
+            <Link to="/cart" className="btn btn-sm" style={{ background: 'rgba(255,255,255,0.16)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.3)' }}>
+              View Cart
+            </Link>
+          </div>
         </div>
         <div className="welcome-khata-badge">
           <span>Remaining Credit (Khata):</span>

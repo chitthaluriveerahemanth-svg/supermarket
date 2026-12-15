@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Store, User, Lock, Phone, Mail, ArrowRight } from 'lucide-react';
+import { Store, User, Lock, Phone, Mail, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 
 const Login = () => {
-  const [isRegister, setIsRegister] = useState(false);
+  const [searchParams] = useSearchParams();
+  const redirectTarget = searchParams.get('redirect') || '';
+  const initialMode = searchParams.get('mode') === 'register';
+
+  const [isRegister, setIsRegister] = useState(initialMode);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  
-  // Register state
+
   const [regFullName, setRegFullName] = useState('');
   const [regUsername, setRegUsername] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -21,7 +24,22 @@ const Login = () => {
 
   const { login, register } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
+
+  useEffect(() => {
+    setIsRegister(searchParams.get('mode') === 'register');
+  }, [searchParams]);
+
+  const navigateAfterAuth = (data) => {
+    if (redirectTarget && redirectTarget.startsWith('/')) {
+      navigate(redirectTarget, { replace: true });
+      return;
+    }
+    if (data.role === 'ROLE_ADMIN' || data.role === 'ADMIN') {
+      navigate('/admin', { replace: true });
+    } else {
+      navigate('/customer', { replace: true });
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -29,11 +47,7 @@ const Login = () => {
     setLoading(true);
     try {
       const data = await login(username, password);
-      if (data.role === 'ROLE_ADMIN' || data.role === 'ADMIN') {
-        navigate('/admin');
-      } else {
-        navigate('/customer');
-      }
+      navigateAfterAuth(data);
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please verify credentials.');
     } finally {
@@ -44,6 +58,10 @@ const Login = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
+    if (regPassword.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
     setLoading(true);
     try {
       const data = await register({
@@ -54,10 +72,10 @@ const Login = () => {
         password: regPassword,
         role: 'ROLE_CUSTOMER',
       });
-      setSuccessMsg('Registration successful! Redirecting...');
+      setSuccessMsg('Account created! Redirecting...');
       setTimeout(() => {
-        navigate('/customer');
-      }, 1000);
+        navigateAfterAuth(data);
+      }, 700);
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed.');
     } finally {
@@ -68,12 +86,18 @@ const Login = () => {
   return (
     <div className="login-page">
       <div className="login-card-container">
+        <div style={{ marginBottom: '1rem' }}>
+          <Link to="/" className="sf-link-pill" style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}>
+            <ArrowLeft size={14} /> Back to Storefront
+          </Link>
+        </div>
+
         <div className="login-brand-header">
           <div className="login-brand-icon">
-            <Store size={32} />
+            <Store size={30} />
           </div>
-          <h1 className="login-brand-title">KIRANA SHOP</h1>
-          <p className="login-brand-subtitle">Super Market & Customer Khata Management System</p>
+          <h1 className="login-brand-title sf-serif">Kirana Fresh</h1>
+          <p className="login-brand-subtitle">Supermarket Storefront &amp; Digital Khata Portal</p>
         </div>
 
         {error && <div className="alert-box alert-error">{error}</div>}
@@ -193,7 +217,7 @@ const Login = () => {
                 <Lock size={18} className="input-icon" />
                 <input
                   type="password"
-                  placeholder="Create password"
+                  placeholder="Minimum 6 characters"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   required
@@ -221,6 +245,22 @@ const Login = () => {
             </div>
           </form>
         )}
+
+        <div
+          style={{
+            marginTop: '1.25rem',
+            paddingTop: '1rem',
+            borderTop: '1px solid var(--border-light)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.4rem',
+            fontSize: '0.78rem',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <ShieldCheck size={14} /> Protected by JWT &amp; Spring Security
+        </div>
       </div>
     </div>
   );
