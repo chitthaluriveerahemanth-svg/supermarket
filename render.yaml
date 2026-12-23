@@ -1,3 +1,9 @@
+databases:
+  - name: kirana-shop-db
+    databaseName: kirana_shop
+    user: kirana_user
+    plan: free
+
 services:
   # Spring Boot Backend (Docker)
   - type: web
@@ -11,24 +17,37 @@ services:
       - key: PORT
         value: 8080
       - key: SPRING_PROFILES_ACTIVE
-        value: prod
+        value: render
       - key: JPA_DDL_AUTO
         value: update
-      # External MySQL JDBC URL, e.g.:
-      # jdbc:mysql://<host>:<port>/<db>?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      - key: DB_URL
-        sync: false
+      - key: DB_HOST
+        fromDatabase:
+          name: kirana-shop-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: kirana-shop-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: kirana-shop-db
+          property: database
       - key: DB_USERNAME
-        sync: false
+        fromDatabase:
+          name: kirana-shop-db
+          property: user
       - key: DB_PASSWORD
-        sync: false
+        fromDatabase:
+          name: kirana-shop-db
+          property: password
+      - key: DB_SSLMODE
+        value: require
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRATION_MS
         value: 86400000
-      # Comma-separated frontend origins, e.g. https://kirana-shop-frontend.onrender.com
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://*.onrender.com
 
   # React + Vite Frontend (Static Site)
   - type: web
@@ -38,9 +57,11 @@ services:
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     envVars:
-      # Backend API URL, e.g. https://kirana-shop-backend.onrender.com/api
       - key: VITE_API_BASE_URL
-        sync: false
+        fromService:
+          name: kirana-shop-backend
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
     routes:
       - type: rewrite
         source: /*

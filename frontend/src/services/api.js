@@ -1,6 +1,14 @@
 import axios from 'axios';
 
+const normalizeApiUrl = (raw) => {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+};
+
 const getBaseUrl = () => {
+  if (import.meta.env.VITE_API_BASE_URL) {
+    return normalizeApiUrl(import.meta.env.VITE_API_BASE_URL);
+  }
   if (import.meta.env.DEV) {
     return '/api';
   }
@@ -11,7 +19,7 @@ const getBaseUrl = () => {
 };
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || getBaseUrl(),
+  baseURL: getBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
