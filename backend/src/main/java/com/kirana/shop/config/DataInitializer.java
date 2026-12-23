@@ -83,98 +83,91 @@ public class DataInitializer implements CommandLineRunner {
         // 3. Initialize Customers & their User logins if empty
         if (customerRepository.count() == 0) {
             // Customer 1: Ravi Sharma
-            User userRavi = new User("ravi", passwordEncoder.encode("ravi123"), "ROLE_CUSTOMER", "Ravi Sharma", "ravi.sharma@example.com", "9876543211");
-            userRepository.save(userRavi);
+            User userRavi = userRepository.save(new User("ravi", passwordEncoder.encode("ravi123"), "ROLE_CUSTOMER", "Ravi Sharma", "ravi.sharma@example.com", "9876543211"));
 
             Customer ravi = new Customer("Ravi Sharma", "9876543211", "ravi.sharma@example.com", "12/A, Gandhi Road, Ward 4");
             ravi.setUser(userRavi);
             ravi.setTotalPurchases(new BigDecimal("5000.00"));
             ravi.setTotalPaid(new BigDecimal("3500.00"));
             ravi.setOutstandingCredit(new BigDecimal("1500.00"));
-            customerRepository.save(ravi);
+            ravi = customerRepository.save(ravi);
 
             // Customer 2: Priya Patel
-            User userPriya = new User("priya", passwordEncoder.encode("priya123"), "ROLE_CUSTOMER", "Priya Patel", "priya.patel@example.com", "9876543212");
-            userRepository.save(userPriya);
+            User userPriya = userRepository.save(new User("priya", passwordEncoder.encode("priya123"), "ROLE_CUSTOMER", "Priya Patel", "priya.patel@example.com", "9876543212"));
 
             Customer priya = new Customer("Priya Patel", "9876543212", "priya.patel@example.com", "45, Patel Society, Sector 2");
             priya.setUser(userPriya);
             priya.setTotalPurchases(new BigDecimal("3200.00"));
             priya.setTotalPaid(new BigDecimal("3200.00"));
             priya.setOutstandingCredit(BigDecimal.ZERO);
-            customerRepository.save(priya);
+            priya = customerRepository.save(priya);
 
             // Customer 3: Amit Verma
-            User userAmit = new User("amit", passwordEncoder.encode("amit123"), "ROLE_CUSTOMER", "Amit Verma", "amit.verma@example.com", "9876543213");
-            userRepository.save(userAmit);
+            User userAmit = userRepository.save(new User("amit", passwordEncoder.encode("amit123"), "ROLE_CUSTOMER", "Amit Verma", "amit.verma@example.com", "9876543213"));
 
             Customer amit = new Customer("Amit Verma", "9876543213", "amit.verma@example.com", "78, Station Road, Near Post Office");
             amit.setUser(userAmit);
             amit.setTotalPurchases(new BigDecimal("4600.00"));
             amit.setTotalPaid(new BigDecimal("3000.00"));
             amit.setOutstandingCredit(new BigDecimal("1600.00"));
-            customerRepository.save(amit);
+            amit = customerRepository.save(amit);
 
             // Customer 4: Sunita Devi (walk-in customer without user login)
             Customer sunita = new Customer("Sunita Devi", "9876543214", "sunita.devi@example.com", "15, Market Lane, Opposite Temple");
             sunita.setTotalPurchases(new BigDecimal("1800.00"));
             sunita.setTotalPaid(new BigDecimal("1000.00"));
             sunita.setOutstandingCredit(new BigDecimal("800.00"));
-            customerRepository.save(sunita);
+            sunita = customerRepository.save(sunita);
 
             logger.info("Created 4 sample customers with accounts");
 
             // 4. Sample Purchases
             List<Product> allProducts = productRepository.findAll();
-            if (allProducts.size() >= 3) {
+            if (allProducts.size() >= 8) {
                 // Ravi Purchase 1
-                Purchase p1 = new Purchase();
-                p1.setBillNumber("BILL-" + System.currentTimeMillis() + "-01");
-                p1.setCustomer(ravi);
-                p1.setPurchaseDate(LocalDateTime.now().minusDays(5));
-                p1.setPaymentMethod("UPI");
-                p1.setNotes("Monthly grocery items");
-                p1.addItem(new PurchaseItem(p1, allProducts.get(0), allProducts.get(0).getName(), 10, allProducts.get(0).getPrice(), allProducts.get(0).getPrice().multiply(BigDecimal.valueOf(10))));
-                p1.addItem(new PurchaseItem(p1, allProducts.get(1), allProducts.get(1).getName(), 5, allProducts.get(1).getPrice(), allProducts.get(1).getPrice().multiply(BigDecimal.valueOf(5))));
-                p1.addItem(new PurchaseItem(p1, allProducts.get(2), allProducts.get(2).getName(), 4, allProducts.get(2).getPrice(), allProducts.get(2).getPrice().multiply(BigDecimal.valueOf(4))));
-                
-                BigDecimal total1 = p1.getItems().stream().map(PurchaseItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
-                p1.setTotalAmount(total1);
-                p1.setPaidAmount(new BigDecimal("1000.00"));
-                p1.setRemainingCredit(total1.subtract(new BigDecimal("1000.00")));
-                purchaseRepository.save(p1);
+                saveSamplePurchase(
+                        "BILL-" + System.currentTimeMillis() + "-01",
+                        ravi,
+                        LocalDateTime.now().minusDays(5),
+                        "UPI",
+                        "Monthly grocery items",
+                        new BigDecimal("1000.00"),
+                        Arrays.asList(
+                                new PurchaseItem(null, allProducts.get(0), allProducts.get(0).getName(), 10, allProducts.get(0).getPrice(), allProducts.get(0).getPrice().multiply(BigDecimal.valueOf(10))),
+                                new PurchaseItem(null, allProducts.get(1), allProducts.get(1).getName(), 5, allProducts.get(1).getPrice(), allProducts.get(1).getPrice().multiply(BigDecimal.valueOf(5))),
+                                new PurchaseItem(null, allProducts.get(2), allProducts.get(2).getName(), 4, allProducts.get(2).getPrice(), allProducts.get(2).getPrice().multiply(BigDecimal.valueOf(4)))
+                        )
+                );
 
                 // Ravi Purchase 2
-                Purchase p2 = new Purchase();
-                p2.setBillNumber("BILL-" + System.currentTimeMillis() + "-02");
-                p2.setCustomer(ravi);
-                p2.setPurchaseDate(LocalDateTime.now().minusDays(2));
-                p2.setPaymentMethod("Cash");
-                p2.setNotes("Atta and Dal restock");
-                p2.addItem(new PurchaseItem(p2, allProducts.get(4), allProducts.get(4).getName(), 30, allProducts.get(4).getPrice(), allProducts.get(4).getPrice().multiply(BigDecimal.valueOf(30))));
-                p2.addItem(new PurchaseItem(p2, allProducts.get(3), allProducts.get(3).getName(), 10, allProducts.get(3).getPrice(), allProducts.get(3).getPrice().multiply(BigDecimal.valueOf(10))));
-                
-                BigDecimal total2 = p2.getItems().stream().map(PurchaseItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
-                p2.setTotalAmount(total2);
-                p2.setPaidAmount(new BigDecimal("2000.00"));
-                p2.setRemainingCredit(total2.subtract(new BigDecimal("2000.00")));
-                purchaseRepository.save(p2);
+                saveSamplePurchase(
+                        "BILL-" + System.currentTimeMillis() + "-02",
+                        ravi,
+                        LocalDateTime.now().minusDays(2),
+                        "Cash",
+                        "Atta and Dal restock",
+                        new BigDecimal("2000.00"),
+                        Arrays.asList(
+                                new PurchaseItem(null, allProducts.get(4), allProducts.get(4).getName(), 30, allProducts.get(4).getPrice(), allProducts.get(4).getPrice().multiply(BigDecimal.valueOf(30))),
+                                new PurchaseItem(null, allProducts.get(3), allProducts.get(3).getName(), 10, allProducts.get(3).getPrice(), allProducts.get(3).getPrice().multiply(BigDecimal.valueOf(10)))
+                        )
+                );
 
                 // Priya Purchase
-                Purchase p3 = new Purchase();
-                p3.setBillNumber("BILL-" + System.currentTimeMillis() + "-03");
-                p3.setCustomer(priya);
-                p3.setPurchaseDate(LocalDateTime.now().minusDays(3));
-                p3.setPaymentMethod("UPI");
-                p3.setNotes("Payment in full on purchase");
-                p3.addItem(new PurchaseItem(p3, allProducts.get(0), allProducts.get(0).getName(), 20, allProducts.get(0).getPrice(), allProducts.get(0).getPrice().multiply(BigDecimal.valueOf(20))));
-                p3.addItem(new PurchaseItem(p3, allProducts.get(7), allProducts.get(7).getName(), 5, allProducts.get(7).getPrice(), allProducts.get(7).getPrice().multiply(BigDecimal.valueOf(5))));
-                
-                BigDecimal total3 = p3.getItems().stream().map(PurchaseItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
-                p3.setTotalAmount(total3);
-                p3.setPaidAmount(total3);
-                p3.setRemainingCredit(BigDecimal.ZERO);
-                purchaseRepository.save(p3);
+                BigDecimal priyaTotal = allProducts.get(0).getPrice().multiply(BigDecimal.valueOf(20))
+                        .add(allProducts.get(7).getPrice().multiply(BigDecimal.valueOf(5)));
+                saveSamplePurchase(
+                        "BILL-" + System.currentTimeMillis() + "-03",
+                        priya,
+                        LocalDateTime.now().minusDays(3),
+                        "UPI",
+                        "Payment in full on purchase",
+                        priyaTotal,
+                        Arrays.asList(
+                                new PurchaseItem(null, allProducts.get(0), allProducts.get(0).getName(), 20, allProducts.get(0).getPrice(), allProducts.get(0).getPrice().multiply(BigDecimal.valueOf(20))),
+                                new PurchaseItem(null, allProducts.get(7), allProducts.get(7).getName(), 5, allProducts.get(7).getPrice(), allProducts.get(7).getPrice().multiply(BigDecimal.valueOf(5)))
+                        )
+                );
             }
 
             // 5. Sample Payments
@@ -196,5 +189,34 @@ public class DataInitializer implements CommandLineRunner {
 
             logger.info("Initialized sample purchases, payments, and notifications successfully.");
         }
+    }
+
+    private void saveSamplePurchase(
+            String billNumber,
+            Customer customer,
+            LocalDateTime purchaseDate,
+            String paymentMethod,
+            String notes,
+            BigDecimal paidAmount,
+            List<PurchaseItem> items) {
+        BigDecimal total = items.stream()
+                .map(PurchaseItem::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Purchase purchase = new Purchase();
+        purchase.setBillNumber(billNumber);
+        purchase.setCustomer(customer);
+        purchase.setPurchaseDate(purchaseDate);
+        purchase.setPaymentMethod(paymentMethod);
+        purchase.setNotes(notes);
+        purchase.setTotalAmount(total);
+        purchase.setPaidAmount(paidAmount);
+        purchase.setRemainingCredit(total.subtract(paidAmount));
+
+        Purchase saved = purchaseRepository.saveAndFlush(purchase);
+        for (PurchaseItem item : items) {
+            saved.addItem(item);
+        }
+        purchaseRepository.save(saved);
     }
 }

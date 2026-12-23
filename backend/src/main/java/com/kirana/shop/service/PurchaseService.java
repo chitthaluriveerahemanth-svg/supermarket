@@ -68,6 +68,7 @@ public class PurchaseService {
         purchase.setNotes(request.getNotes());
 
         BigDecimal calculatedTotal = BigDecimal.ZERO;
+        java.util.List<PurchaseItem> pendingItems = new java.util.ArrayList<>();
 
         for (PurchaseItemRequest itemReq : request.getItems()) {
             if (itemReq.getQuantity() == null || itemReq.getQuantity() <= 0) {
@@ -113,14 +114,14 @@ public class PurchaseService {
             calculatedTotal = calculatedTotal.add(itemTotal);
 
             PurchaseItem purchaseItem = new PurchaseItem(
-                    purchase,
+                    null,
                     product,
                     product.getName(),
                     itemReq.getQuantity(),
                     unitPrice,
                     itemTotal
             );
-            purchase.addItem(purchaseItem);
+            pendingItems.add(purchaseItem);
         }
 
         purchase.setTotalAmount(calculatedTotal);
@@ -135,7 +136,11 @@ public class PurchaseService {
         BigDecimal remainingCredit = calculatedTotal.subtract(paidAmount);
         purchase.setRemainingCredit(remainingCredit);
 
-        Purchase savedPurchase = purchaseRepository.save(purchase);
+        Purchase savedPurchase = purchaseRepository.saveAndFlush(purchase);
+        for (PurchaseItem item : pendingItems) {
+            savedPurchase.addItem(item);
+        }
+        savedPurchase = purchaseRepository.save(savedPurchase);
 
         // Update customer statistics:
         // Total purchases increases by purchase total
